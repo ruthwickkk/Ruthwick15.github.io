@@ -1,356 +1,479 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ruthwick Masidkar | AI & Software Engineering</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;600;800&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruthwick Masidkar | AI & Software Engineering</title>
+  <meta name="description" content="Ruthwick Masidkar is an AI and software engineer working on language models, retrieval pipelines and the services that run them.">
+  <meta name="theme-color" content="#E3E6E1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --paper: #E3E6E1;
+      --ink: #182544;
+      --muted: #535D77;
+      --rule: #C2C8C4;
+      --marker: #BCC7F4;
+      --cobalt: #2F44B8;
+      --measure: 34rem;
+    }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #030712;
-            color: #f3f4f6;
-            overflow-x: hidden;
-        }
+    *, *::before, *::after { box-sizing: border-box; }
 
-        .font-mono {
-            font-family: 'Fira Code', monospace;
-        }
+    html { -webkit-text-size-adjust: 100%; }
 
-        /* Glassmorphism Styles */
-        .glass-card {
-            background: rgba(17, 24, 39, 0.7);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-        }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      font-feature-settings: "tnum" 0;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .glass-pill {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+    ::selection { background: var(--marker); color: var(--ink); }
 
-        /* Glowing Gradients */
-        .glow-text {
-            background: linear-gradient(135deg, #60a5fa 0%, #a855f7 50%, #ec4899 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+    a { color: inherit; }
 
-        .glow-border {
-            position: relative;
-        }
-        .glow-border::after {
-            content: '';
-            position: absolute;
-            inset: -1px;
-            background: linear-gradient(90deg, #3b82f6, #a855f7, #ec4899);
-            border-radius: inherit;
-            z-index: -1;
-            opacity: 0.3;
-            transition: opacity 0.3s ease;
-        }
-        .glow-border:hover::after {
-            opacity: 0.8;
-        }
+    :focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
 
-        /* Terminal Cursor Animation */
-        .cursor {
-            display: inline-block;
-            width: 8px;
-            height: 18px;
-            background-color: #3b82f6;
-            animation: blink 1s infinite;
-            vertical-align: middle;
-            margin-left: 2px;
-        }
+    .page {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 5vw, 4rem);
+    }
 
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
+    /* Header */
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.75rem 0;
+    }
 
-        /* Canvas Overlay */
-        #neural-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 0;
-            pointer-events: none;
-        }
-    </style>
+    .site-name {
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .profile-links {
+      display: flex;
+      gap: 1.25rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .profile-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      color: var(--muted);
+    }
+
+    .profile-links a:hover { color: var(--ink); }
+
+    .profile-links svg { width: 1.1rem; height: 1.1rem; }
+
+    /* Hero: the generated sentence */
+    .hero {
+      padding: clamp(3rem, 12vh, 8rem) 0 clamp(2.5rem, 8vh, 5rem);
+    }
+
+    .sentence {
+      margin: 0;
+      max-width: 15ch;
+      font-size: clamp(2.6rem, 8vw, 6rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+    }
+
+    .tok { display: inline; }
+
+    .generate .tok {
+      animation: tok-in 200ms ease-out both;
+      animation-delay: calc(250ms + var(--i) * 110ms);
+    }
+
+    @keyframes tok-in {
+      from { opacity: 0.15; }
+      to { opacity: 1; }
+    }
+
+    .tok-btn {
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+      background: none;
+      border: 0;
+      padding: 0 0.06em;
+      margin: 0 -0.06em;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-thickness: 0.06em;
+      text-underline-offset: 0.14em;
+      text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+      border-radius: 0.08em;
+    }
+
+    .tok-btn:hover { text-decoration-color: var(--ink); }
+
+    .tok-btn[aria-expanded="true"] {
+      background: var(--marker);
+      text-decoration-color: transparent;
+    }
+
+    .hint {
+      margin: 1.5rem 0 0;
+      color: var(--muted);
+      max-width: var(--measure);
+    }
+
+    /* Alternatives panel */
+    .alts {
+      margin-top: 1.75rem;
+      max-width: 26rem;
+    }
+
+    .alts[hidden] { display: none; }
+
+    .alts-title {
+      margin: 0 0 0.6rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .alts-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .alt {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 7.5rem 1fr 3rem;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.55rem 0.6rem;
+      margin: 0 -0.6rem;
+      font: inherit;
+      color: var(--ink);
+      text-align: left;
+      background: none;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .alt:hover { background: color-mix(in srgb, var(--marker) 45%, transparent); }
+
+    .alt[aria-pressed="true"] { font-weight: 600; }
+
+    .bar {
+      height: 0.5rem;
+      background: color-mix(in srgb, var(--cobalt) 14%, transparent);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--cobalt);
+      transform-origin: left;
+      transition: transform 260ms ease-out;
+    }
+
+    .alt[aria-pressed="false"] .bar span { opacity: 0.55; }
+
+    .prob {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--muted);
+    }
+
+    /* Content sections */
+    .section {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      padding: 2.75rem 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .section > * { min-width: 0; }
+
+    .section h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .section p {
+      margin: 0 0 1rem;
+      max-width: var(--measure);
+    }
+
+    .section p:last-child { margin-bottom: 0; }
+
+    .intro {
+      font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+      line-height: 1.45;
+    }
+
+    .intro p { max-width: 30rem; }
+
+    .stack {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+      gap: 0.35rem 2rem;
+      max-width: 40rem;
+    }
+
+    .coming {
+      margin: 0;
+      padding-left: 1.1rem;
+      max-width: var(--measure);
+    }
+
+    .coming li { margin-bottom: 0.35rem; }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 2.25rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .contact-links a {
+      text-decoration-thickness: 0.07em;
+      text-underline-offset: 0.18em;
+      text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+    }
+
+    .contact-links a:hover { text-decoration-color: var(--cobalt); color: var(--cobalt); }
+
+    .site-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 2rem;
+      padding: 1.75rem 0 2.5rem;
+      border-top: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    @media (min-width: 48rem) {
+      .section { grid-template-columns: 14rem 1fr; gap: 2rem; }
+    }
+
+    @media (max-width: 30rem) {
+      .profile-links .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .alt { grid-template-columns: 6.5rem 1fr 2.75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .generate .tok { animation: none; }
+      .bar span { transition: none; }
+    }
+  </style>
 </head>
-<body class="relative min-h-screen flex flex-col justify-between items-center px-4 py-8 antialiased selection:bg-purple-500 selection:text-white">
-
-    <!-- Interactive Canvas Background -->
-    <canvas id="neural-canvas"></canvas>
-
-    <!-- Top Navigation Header -->
-    <header class="relative z-10 w-full max-w-6xl flex justify-between items-center py-4 px-6 rounded-2xl glass-card">
-        <div class="flex items-center gap-3">
-            <div class="relative flex h-3 w-3">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-            </div>
-            <span class="font-mono text-sm tracking-wider text-gray-300">SYSTEM.STATUS: <span class="text-emerald-400 font-semibold">INITIALIZING_LAUNCH</span></span>
-        </div>
-        <div class="flex items-center gap-4">
-            <a href="https://github.com/Ruthwick15" target="_blank" class="text-gray-400 hover:text-white transition-colors">
-                <i data-lucide="github" class="w-5 h-5"></i>
-            </a>
-            <a href="https://linkedin.com/in/ruthwick-masidkar" target="_blank" class="text-gray-400 hover:text-white transition-colors">
-                <i data-lucide="linkedin" class="w-5 h-5"></i>
-            </a>
-        </div>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="site-name" href="/">Ruthwick Masidkar</a>
+      <ul class="profile-links">
+        <li>
+          <a href="https://github.com/Ruthwick15" rel="me noopener" target="_blank">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            <span class="label">GitHub</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://linkedin.com/in/ruthwick-masidkar" rel="me noopener" target="_blank">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+            <span class="label">LinkedIn</span>
+          </a>
+        </li>
+      </ul>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="relative z-10 w-full max-w-4xl my-auto py-12 flex flex-col items-center text-center">
-        
-        <!-- Status Badge -->
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-xs font-mono text-purple-300 mb-8 border border-purple-500/20 shadow-lg shadow-purple-500/10">
-            <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
-            <span>PORTFOLIO & PROJECT HUB GOING LIVE SOON</span>
+    <main>
+      <section class="hero" aria-labelledby="sentence">
+        <h1 class="sentence" id="sentence">I build software that reads, retrieves and reasons.</h1>
+        <p class="hint" id="hint">Pick an underlined word to see what else a language model might have put there, and swap it in. The percentages are made up for this demo.</p>
+        <div class="alts" id="alts" hidden aria-live="polite">
+          <p class="alts-title" id="alts-title"></p>
+          <ul class="alts-list" id="alts-list"></ul>
         </div>
+      </section>
 
-        <!-- Main Headline -->
-        <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-6">
-            Hi, I'm <span class="glow-text">Ruthwick</span>.
-        </h1>
-
-        <!-- Subheading Introduction -->
-        <p class="text-lg sm:text-xl text-gray-300 max-w-2xl mb-8 font-medium leading-relaxed">
-            Thanks for stopping by! I'm an <span class="text-purple-400 font-semibold">AI Development & Software Engineer</span> crafting high-performance intelligence systems.
-        </p>
-
-        <!-- Terminal Typing Output -->
-        <div class="w-full max-w-2xl bg-gray-950/80 rounded-xl border border-gray-800 p-4 font-mono text-left text-sm text-gray-300 shadow-2xl mb-8">
-            <div class="flex items-center gap-2 mb-3 pb-2 border-b border-gray-800/60 text-xs text-gray-500">
-                <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
-                <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
-                <span class="ml-2">ruthwick@ai-core:~</span>
-            </div>
-            <div>
-                <span class="text-purple-400">root@ruthwick.dev:~$</span> <span id="typed-text"></span><span class="cursor"></span>
-            </div>
+      <section class="section intro" aria-label="About">
+        <h2>About</h2>
+        <div>
+          <p>I'm Ruthwick, an AI and software engineer. I fine-tune language models, build retrieval pipelines around them, and write the backend services that run them.</p>
         </div>
+      </section>
 
-        <!-- Launch Note -->
-        <p class="text-sm sm:text-base text-gray-400 max-w-xl mb-10 leading-relaxed">
-            I am currently compiling full-stack AI case studies, open-source repositories, and interactive demos. Everything will be active and live here shortly!
-        </p>
+      <section class="section" aria-labelledby="stack-h">
+        <h2 id="stack-h">What I work with</h2>
+        <ul class="stack">
+          <li>PyTorch</li>
+          <li>LLM fine-tuning</li>
+          <li>LangChain and RAG</li>
+          <li>Distributed systems</li>
+          <li>AWS and cloud infrastructure</li>
+          <li>Full-stack AI apps</li>
+        </ul>
+      </section>
 
-        <!-- Tech Stack Badges -->
-        <div class="flex flex-wrap justify-center gap-2 max-w-xl mb-12">
-            <span class="px-3 py-1 rounded-md glass-pill text-xs font-mono text-blue-300 border border-blue-500/20">PyTorch</span>
-            <span class="px-3 py-1 rounded-md glass-pill text-xs font-mono text-emerald-300 border border-emerald-500/20">LLM Fine-Tuning</span>
-            <span class="px-3 py-1 rounded-md glass-pill text-xs font-mono text-purple-300 border border-purple-500/20">LangChain & RAG</span>
-            <span class="px-3 py-1 rounded-md glass-pill text-xs font-mono text-cyan-300 border border-cyan-500/20">Distributed Systems</span>
-            <span class="px-3 py-1 rounded-md glass-pill text-xs font-mono text-orange-300 border border-orange-500/20">AWS & Cloud Infra</span>
-            <span class="px-3 py-1 rounded-md glass-pill text-xs font-mono text-pink-300 border border-pink-500/20">Full-Stack AI</span>
+      <section class="section" aria-labelledby="next-h">
+        <h2 id="next-h">Coming to this site</h2>
+        <div>
+          <p>This site is still being built. Next up:</p>
+          <ul class="coming">
+            <li>Write-ups of AI projects I've built, start to finish</li>
+            <li>Links to the open-source code behind them</li>
+            <li>Demos you can try in the browser</li>
+          </ul>
         </div>
+      </section>
 
-        <!-- Email Waitlist Form -->
-        <form id="subscribe-form" class="w-full max-w-md flex flex-col sm:flex-row gap-3 mb-12 glow-border rounded-xl p-1 bg-gray-900/60">
-            <div class="relative flex-1">
-                <i data-lucide="mail" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
-                <input 
-                    type="email" 
-                    id="email-input"
-                    required 
-                    placeholder="Drop your email for early access..." 
-                    class="w-full pl-11 pr-4 py-3 bg-transparent text-sm text-white placeholder-gray-500 rounded-lg focus:outline-none"
-                />
-            </div>
-            <button 
-                type="submit" 
-                class="px-6 py-3 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white font-medium text-sm rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25">
-                <span>Notify Me</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-        </form>
-
-        <p id="form-feedback" class="text-xs font-mono text-emerald-400 hidden mb-8">
-            ✓ Access request received. You'll be notified when the full site goes live!
-        </p>
-
-        <!-- Dynamic Stat Counters -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 w-full max-w-3xl pt-8 border-t border-gray-800/80">
-            <div class="flex flex-col items-center">
-                <span class="text-2xl sm:text-3xl font-extrabold font-mono text-blue-400">99.9%</span>
-                <span class="text-xs text-gray-500 mt-1 uppercase tracking-wider font-mono">System Reliability</span>
-            </div>
-            <div class="flex flex-col items-center">
-                <span class="text-2xl sm:text-3xl font-extrabold font-mono text-purple-400">&lt;20ms</span>
-                <span class="text-xs text-gray-500 mt-1 uppercase tracking-wider font-mono">Inference Latency</span>
-            </div>
-            <div class="flex flex-col items-center">
-                <span class="text-2xl sm:text-3xl font-extrabold font-mono text-pink-400">RAG</span>
-                <span class="text-xs text-gray-500 mt-1 uppercase tracking-wider font-mono">Vector Architecture</span>
-            </div>
-            <div class="flex flex-col items-center">
-                <span class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">2026</span>
-                <span class="text-xs text-gray-500 mt-1 uppercase tracking-wider font-mono">Launch Horizon</span>
-            </div>
-        </div>
-
+      <section class="section" aria-labelledby="contact-h">
+        <h2 id="contact-h">Get in touch</h2>
+        <ul class="contact-links">
+          <li><a href="https://github.com/Ruthwick15" rel="me noopener" target="_blank">GitHub</a></li>
+          <li><a href="https://linkedin.com/in/ruthwick-masidkar" rel="me noopener" target="_blank">LinkedIn</a></li>
+        </ul>
+      </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="relative z-10 w-full max-w-6xl flex flex-col sm:flex-row justify-between items-center py-4 border-t border-gray-800/60 text-xs text-gray-500 font-mono gap-4">
-        <div>
-            &copy; 2026 Ruthwick Masidkar. All rights reserved.
-        </div>
-        <div class="flex items-center gap-6">
-            <span>Built with Tailwind & Neural Canvas</span>
-            <span class="text-purple-400">ruthwickk.dev</span>
-        </div>
+    <footer class="site-footer">
+      <span>&copy; 2026 Ruthwick Masidkar</span>
+      <span>ruthwickk.dev</span>
     </footer>
+  </div>
 
-    <!-- Interactive Scripts -->
-    <script>
-        // 1. Initialize Lucide Icons
-        lucide.createIcons();
+  <script>
+    (function () {
+      // Illustrative next-word choices for the headline; probabilities are made up for the demo.
+      var choices = {
+        build:     [['build', 0.64], ['design', 0.19], ['ship', 0.11]],
+        software:  [['software', 0.58], ['systems', 0.27], ['tools', 0.09]],
+        reads:     [['reads', 0.55], ['listens', 0.22], ['searches', 0.14]],
+        retrieves: [['retrieves', 0.61], ['remembers', 0.23], ['cites', 0.10]],
+        reasons:   [['reasons', 0.47], ['explains', 0.31], ['answers', 0.15]]
+      };
+      var words = [
+        ['I'], ['build', 'build'], ['software', 'software'], ['that'],
+        ['reads', 'reads', ','], ['retrieves', 'retrieves'], ['and'], ['reasons', 'reasons', '.']
+      ];
 
-        // 2. Terminal Auto-Typing Effect (Personalized Intro & Launch Messages)
-        const typingSentences = [
-            "Hi there! Welcome to ruthwickk.dev...",
-            "I'm Ruthwick, an AI & Software Engineer.",
-            "Thanks for checking out my space!",
-            "I will be active here very soon...",
-            "Preparing AI project demos & deep-dives.",
-            "Stay tuned — full platform launching soon!"
-        ];
-        
-        let sentenceIndex = 0;
-        let charIndex = 0;
-        let isDeleting = false;
-        const typedTextElement = document.getElementById('typed-text');
+      var h1 = document.getElementById('sentence');
+      var alts = document.getElementById('alts');
+      var altsTitle = document.getElementById('alts-title');
+      var altsList = document.getElementById('alts-list');
+      var open = null;
 
-        function typeEffect() {
-            const currentSentence = typingSentences[sentenceIndex];
-            
-            if (isDeleting) {
-                typedTextElement.textContent = currentSentence.substring(0, charIndex - 1);
-                charIndex--;
-            } else {
-                typedTextElement.textContent = currentSentence.substring(0, charIndex + 1);
-                charIndex++;
-            }
-
-            let typeSpeed = isDeleting ? 30 : 60;
-
-            if (!isDeleting && charIndex === currentSentence.length) {
-                typeSpeed = 2000;
-                isDeleting = true;
-            } else if (isDeleting && charIndex === 0) {
-                isDeleting = false;
-                sentenceIndex = (sentenceIndex + 1) % typingSentences.length;
-                typeSpeed = 500;
-            }
-
-            setTimeout(typeEffect, typeSpeed);
+      h1.textContent = '';
+      var toks = [];
+      words.forEach(function (w, i) {
+        var span = document.createElement('span');
+        span.className = 'tok';
+        if (w[1]) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tok-btn';
+          btn.textContent = w[0];
+          btn.dataset.slot = w[1];
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-controls', 'alts');
+          btn.addEventListener('click', function () { toggle(btn); });
+          span.appendChild(btn);
+          if (w[2]) span.appendChild(document.createTextNode(w[2]));
+        } else {
+          span.textContent = w[0];
         }
+        h1.appendChild(span);
+        if (i < words.length - 1) h1.appendChild(document.createTextNode(' '));
+        toks.push(span);
+      });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(typeEffect, 500);
+      function toggle(btn) {
+        if (open === btn) { close(); return; }
+        if (open) open.setAttribute('aria-expanded', 'false');
+        open = btn;
+        btn.setAttribute('aria-expanded', 'true');
+        render();
+        alts.hidden = false;
+      }
+
+      function close(refocus) {
+        if (!open) return;
+        var btn = open;
+        btn.setAttribute('aria-expanded', 'false');
+        open = null;
+        alts.hidden = true;
+        if (refocus) btn.focus();
+      }
+
+      function render() {
+        var slot = open.dataset.slot;
+        var current = open.textContent;
+        altsTitle.textContent = 'Words that could go here';
+        altsList.textContent = '';
+        choices[slot].forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'alt';
+          b.setAttribute('aria-pressed', c[0] === current ? 'true' : 'false');
+          b.innerHTML = '<span></span><span class="bar"><span></span></span><span class="prob"></span>';
+          b.children[0].textContent = c[0];
+          b.children[1].firstChild.style.transform = 'scaleX(' + c[1] + ')';
+          b.children[2].textContent = Math.round(c[1] * 100) + '%';
+          b.addEventListener('click', function () {
+            open.textContent = c[0];
+            render();
+            altsList.querySelector('[aria-pressed="true"]').focus();
+          });
+          li.appendChild(b);
+          altsList.appendChild(li);
         });
+      }
 
-        // 3. Form Submission Handling
-        const form = document.getElementById('subscribe-form');
-        const feedback = document.getElementById('form-feedback');
-        const emailInput = document.getElementById('email-input');
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close(true);
+      });
 
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (emailInput.value) {
-                feedback.classList.remove('hidden');
-                emailInput.value = '';
-                setTimeout(() => {
-                    feedback.classList.add('hidden');
-                }, 5000);
-            }
-        });
-
-        // 4. Interactive Canvas Background (Particle Constellation / Neural Net)
-        const canvas = document.getElementById('neural-canvas');
-        const ctx = canvas.getContext('2d');
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        const particles = [];
-        const particleCount = Math.min(Math.floor(window.innerWidth / 15), 70);
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.6;
-                this.vy = (Math.random() - 0.5) * 0.6;
-                this.radius = Math.random() * 1.5 + 1;
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-            }
-
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(168, 85, 247, 0.6)';
-                ctx.fill();
-            }
-        }
-
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-
-        function animateCanvas() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < 120) {
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = `rgba(96, 165, 250, ${1 - distance / 120 * 0.8})`;
-                        ctx.lineWidth = 0.5;
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(animateCanvas);
-        }
-
-        animateCanvas();
-    </script>
+      // One page-load moment: the sentence appears word by word, as if generated.
+      toks.forEach(function (t, i) { t.style.setProperty('--i', i); });
+      h1.classList.add('generate');
+    })();
+  </script>
 </body>
 </html>
